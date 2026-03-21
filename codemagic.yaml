@@ -1,0 +1,39 @@
+workflows:
+  ios-workflow:
+    name: Build iOS (Codemagic)
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Get Flutter dependencies
+        script: |
+          flutter packages pub get
+
+      - name: Install CocoaPods dependencies
+        script: |
+          cd ios
+          pod install
+
+      - name: Build iOS App (No Code Signing for Testing)
+        script: |
+          # Mặc định build một file .app chạy trên Simulator (không cần chứng chỉ Apple Developer)
+          # Nếu bạn có tài khoản Apple Developer và muốn build file .ipa, hãy thay thế lệnh dưới bằng:
+          # flutter build ipa --release
+          flutter build ios --release --no-codesign
+
+    artifacts:
+      - build/ios/iphoneos/*.app
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+
+    publishing:
+      email:
+        recipients:
+          # Thay bằng email của bạn để nhận thông báo và file sau khi build xong
+          - ngochung1772k4@gmail.com
+        notify:
+          success: true
+          failure: true
